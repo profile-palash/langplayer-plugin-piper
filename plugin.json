@@ -1,0 +1,27 @@
+{
+    "apiVersion": 1,
+    "author": "Palash",
+    "entry": {
+        "file": "main.py",
+        "type": "python"
+    },
+    "help": "Hear words and sentences in a natural voice, on this computer.",
+    "hosts": [],
+    "id": "piper",
+    "languages": [
+        "en",
+        "es",
+        "de",
+        "fr",
+        "bn",
+        "ur"
+    ],
+    "name": "Read aloud voice (Piper)",
+    "permissions": [
+        "network",
+        "run-external-tool"
+    ],
+    "type": "voice",
+    "updateUrl": "https://raw.githubusercontent.com/profile-palash/langplayer-plugin-piper/main/latest.json",
+    "version": "1.0.0"
+}

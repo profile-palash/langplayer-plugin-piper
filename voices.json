@@ -1,0 +1,114 @@
+{
+  "piper": {
+    "assets": {
+      "linux-arm64": {
+        "file": "piper_linux_aarch64.tar.gz",
+        "sha256": "fea0fd2d87c54dbc7078d0f878289f404bd4d6eea6e7444a77835d1537ab88eb",
+        "size": 26004717
+      },
+      "linux-x86_64": {
+        "file": "piper_linux_x86_64.tar.gz",
+        "sha256": "a50cb45f355b7af1f6d758c1b360717877ba0a398cc8cbe6d2a7a3a26e225992",
+        "size": 26460462
+      },
+      "macos-arm64": {
+        "file": "piper_macos_aarch64.tar.gz",
+        "sha256": "6b1eb03b3735946cb35216e063e7eebcc33a6bbf5dd96ec0217959bf1cdcb0cc",
+        "size": 19146957
+      },
+      "macos-x86_64": {
+        "file": "piper_macos_x64.tar.gz",
+        "sha256": "ced85c0a3df13945b1e623b878a48fdc2854d5c485b4b67f62857cf551deaf8b",
+        "size": 19146927
+      },
+      "windows-x86_64": {
+        "file": "piper_windows_amd64.zip",
+        "sha256": "f3c58906402b24f3a96d92145f58acba6d86c9b5db896d207f78dc80811efcea",
+        "size": 22477236
+      }
+    },
+    "licence": "MIT (Piper and piper-phonemize); the release archive also contains espeak-ng (GPL-3.0) and ONNX Runtime (MIT). See THIRD-PARTY-NOTICES.md.",
+    "repository": "rhasspy/piper",
+    "version": "2023.11.14-2"
+  },
+  "voicesRepository": "rhasspy/piper-voices",
+  "voicesRevision": "e7229f7d33a10e145e109b886d661984201ac3c4",
+  "voicesRevisionNote": "Pinned to the last revision before the 2026-11-09 voice retrain. Newer voices require Piper 1.5+ and do not load in the pinned 2023.11.14-2 binary, so do not move this pin without also moving the Piper pin.",
+  "defaultLanguage": "en",
+  "voices": {
+    "en": {
+      "configSha256": "141d612cc0a95ed7efc1ca936b845c2364967f2e9217c5dbfcf69fc4d6c65860",
+      "configSize": 4972,
+      "label": "English (US)",
+      "licence": "Public domain (LJ Speech dataset)",
+      "name": "en_US-ljspeech-medium",
+      "path": "en/en_US/ljspeech/medium/en_US-ljspeech-medium.onnx",
+      "sha256": "6f52a751e2349abe7a76735eb09dc1875298c77ea2342ffd2fef79ff81b87f22",
+      "size": 63531379,
+      "source": "https://keithito.com/LJ-Speech-Dataset/"
+    },
+    "es": {
+      "configSha256": "0e0dda87c732f6f38771ff274a6380d9252f327dca77aa2963d5fbdf9ec54842",
+      "configSize": 4817,
+      "label": "Spanish (Spain)",
+      "licence": "CC0 (OHF-Voice voice-datasets); fine-tuned from the en_US lessac voice, see THIRD-PARTY-NOTICES.md",
+      "name": "es_ES-davefx-medium",
+      "path": "es/es_ES/davefx/medium/es_ES-davefx-medium.onnx",
+      "sha256": "6658b03b1a6c316ee4c265a9896abc1393353c2d9e1bca7d66c2c442e222a917",
+      "size": 63201294,
+      "source": "https://github.com/OHF-Voice/voice-datasets"
+    },
+    "de": {
+      "configSha256": "974adee790533adb273a1ac88f49027d2a1b8f0f2cf4905954a4791e79264e85",
+      "configSize": 4819,
+      "label": "German",
+      "licence": "CC0 (Thorsten-Voice); fine-tuned from the en_US lessac voice, see THIRD-PARTY-NOTICES.md",
+      "name": "de_DE-thorsten-medium",
+      "path": "de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx",
+      "sha256": "7e64762d8e5118bb578f2eea6207e1a35a8e0c30595010b666f983fc87bb7819",
+      "size": 63201294,
+      "source": "https://github.com/thorstenMueller/Thorsten-Voice"
+    },
+    "fr": {
+      "configSha256": "39479916c2db192b5ac9764daddd0c744d83e023ad890c6976c0633ae4df8959",
+      "configSize": 4875,
+      "label": "French",
+      "licence": "CC BY 4.0 (SIWIS French Speech Synthesis Database, University of Edinburgh); fine-tuned from the en_US lessac voice, see THIRD-PARTY-NOTICES.md",
+      "name": "fr_FR-siwis-medium",
+      "path": "fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx",
+      "sha256": "641d1ab097da2b81128c076810edb052b385decc8be3381814802a64a73baf99",
+      "size": 63201294,
+      "source": "https://datashare.is.ed.ac.uk/handle/10283/2353"
+    },
+    "bn": {
+      "configSha256": "bc7e5e39e2a874bdad186620576ce18089b5a06c5645e258bcea3d56fdb11c0a",
+      "configSize": 5494,
+      "label": "Bangla",
+      "licence": "CC BY-SA 4.0 (OpenSLR 37) and CMU licence (festvox cmu_indic)",
+      "name": "bn_BD-google-medium",
+      "path": "bn/bn_BD/google/medium/bn_BD-google-medium.onnx",
+      "sha256": "f2e7518ed5534a755024a48c71b80bf617efaf12570bbdf3ce255a9526a8afd3",
+      "size": 76782515,
+      "source": "http://www.openslr.org/37/"
+    },
+    "ur": {
+      "configSha256": "cfcf484a50b4036cb55675b6bbcdb9ddb9061ac10a51cfb2b3ce8391213205ec",
+      "configSize": 3146,
+      "label": "Urdu",
+      "licence": "MIT (IhorShevchuk/piper-voice-ur-fasih)",
+      "name": "ur_PK-fasih-medium",
+      "path": "ur/ur_PK/fasih/medium/ur_PK-fasih-medium.onnx",
+      "sha256": "46d590b90fbb41e4d4f2c54ded44874917f8b11b6e0500de2a89e5d3731b5917",
+      "size": 63532015,
+      "source": "https://huggingface.co/IhorShevchuk/piper-voice-ur-fasih",
+      "revision": "c10ece1aade47bb51c153c893d14e5bf8e5b7117",
+      "revisionNote": "v1 of this voice. v2 (in later revisions) is an ONNX IR version 10 model, which the pinned Piper's ONNX Runtime cannot load."
+    }
+  },
+  "excludedLanguages": {
+    "ar": "ar_JO-kareem-medium licence is only 'See URL' with no clear terms, so it is not included.",
+    "hi": "hi_IN-pratham-medium exists but its dataset licence is CC BY-NC-SA 4.0 (non-commercial), so it is not included.",
+    "ja": "ja_JP voices are CC BY-NC-SA 4.0 and/or require Piper 1.7+, so they are not included.",
+    "zh": "zh_CN-huayan-medium dataset licence is listed as Unknown, so it is not included."
+  }
+}

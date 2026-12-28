@@ -1,0 +1,41 @@
+name: Release
+
+# Only a version tag publishes. Pushing to main (including latest.json)
+# must never rebuild or replace already-published assets: their SHA-256
+# is pinned in latest.json and a rebuilt zip would stop matching it.
+# After tagging, commit the latest.json that make_release.py writes.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python3 -m unittest test_plugin -v
+      - name: Build plugin zip and latest.json
+        run: python3 make_release.py --version "${GITHUB_REF_NAME#v}"
+      - name: Verify checksum
+        run: |
+          expected="$(python3 -c 'import json; print(json.load(open("latest.json"))["sha256"])')"
+          actual="$(sha256sum langplayer-piper-plugin.zip | cut -d' ' -f1)"
+          test "$expected" = "$actual"
+      - name: Publish GitHub release (never overwrite an existing one)
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists; refusing to replace its assets."
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" \
+            langplayer-piper-plugin.zip latest.json \
+            --title "$GITHUB_REF_NAME" \
+            --notes "Read aloud voice (Piper) add-on for LangPlayer. Piper and each voice download on first use from their official locations, checked against pinned SHA-256 values. See README.md and THIRD-PARTY-NOTICES.md in the package."

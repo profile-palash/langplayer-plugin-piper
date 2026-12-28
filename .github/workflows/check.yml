@@ -1,0 +1,34 @@
+name: Check plugin
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Unit tests (mock downloads, no network)
+        run: python3 -m unittest test_plugin -v
+      - name: Release package builds and its hash matches latest.json
+        run: |
+          python3 make_release.py --output-dir /tmp/release-check
+          python3 - <<'PY'
+          import hashlib, json, zipfile
+          latest = json.load(open("/tmp/release-check/latest.json"))
+          data = open("/tmp/release-check/langplayer-piper-plugin.zip", "rb").read()
+          assert hashlib.sha256(data).hexdigest() == latest["sha256"]
+          names = zipfile.ZipFile("/tmp/release-check/langplayer-piper-plugin.zip").namelist()
+          for required in ("plugin.json", "main.py", "voices.json", "README.md",
+                           "THIRD-PARTY-NOTICES.md", "LICENSE"):
+              assert required in names, required
+          print("package ok:", names)
+          PY

@@ -4,22 +4,25 @@
 Protocol (apiVersion 1), one JSON request on stdin, one JSON reply on stdout:
 
   {"action": "setup"}
-      Download Piper (official rhasspy/piper GitHub release, pinned
-      version + SHA-256 in voices.json) and the default (English) voice.
-      {"action": "setup", "languages": ["es", "bn"]} downloads those
-      voices instead of / as well as the default; "all" means every
-      supported language. Reply: {"ok": true, "piperVersion": str,
-      "languages": [installed language codes], "downloaded": [...]}
+      Download Piper only (official rhasspy/piper GitHub release, pinned
+      version + SHA-256 in voices.json). No voice is downloaded unless
+      the user explicitly asks: {"action": "setup", "languages": ["es"]}
+      downloads only those voices. Reply: {"ok": true,
+      "piperVersion": str, "languages": [language status objects],
+      "installed": [codes], "downloaded": [...]}
+  {"action": "status"}
+      Reply: {"ok": true, "piperVersion": str or null,
+      "languages": [{"code","name","sizeBytes","downloaded"}...],
+      "installed": [downloaded codes]}
+  {"action": "download", "lang": "es"} / {"action": "remove", "lang": "es"}
+      Download or remove only that language's voice; reply like status.
   {"action": "speak", "text": "...", "lang": "en"}
-      Make sure Piper and that language's voice are present (downloading
-      on first use), synthesise a WAV file and play it, then exit.
+      Speak only if that voice was already downloaded; never downloads.
+      Missing voice is a plain error telling the user where to download.
       Optional: "speed" (0.5-2.0, default 1.0), "speaker" (int),
       "play": false or "outputPath": "<path>" to keep the WAV file
       instead of playing it. Reply: {"ok": true, "lang": str,
       "voice": str, "played": bool, "wavPath": str or null}
-  {"action": "status"}
-      Reply: {"ok": true, "piperVersion": str or null,
-      "languages": [supported], "installed": [downloaded]}
   Errors: {"error": "message", "message": "<user-facing text>"}
 
 Nothing is bundled with the plugin and nothing runs in the background:
@@ -420,8 +423,39 @@ def _requested_languages(config, request, default):
     return langs or list(default)
 
 
+def language_status(config, data_dir):
+    return [
+        {
+            "code": lang,
+            "name": voice.get("label") or lang,
+            "sizeBytes": int(voice.get("size") or 0) + int(voice.get("configSize") or 0),
+            "downloaded": _voice_installed(config, data_dir, lang),
+        }
+        for lang, voice in config["voices"].items()
+    ]
+
+
+def _status_payload(config, data_dir, downloaded=None):
+    payload = {
+        "ok": True,
+        "piperVersion": config["piper"]["version"]
+        if _piper_installed(config, data_dir)
+        else None,
+        "languages": language_status(config, data_dir),
+        "installed": installed_languages(config, data_dir),
+    }
+    if downloaded is not None:
+        payload["downloaded"] = downloaded
+    return payload
+
+
 def do_setup(config, data_dir, request, downloader=None):
-    langs = _requested_languages(config, request, [config["defaultLanguage"]])
+    # Engine only by default (#161): no English voice unless the user
+    # explicitly chose languages. Explicit list kept for compatibility.
+    if request.get("languages") is None and not request.get("lang"):
+        langs = []
+    else:
+        langs = _requested_languages(config, request, [])
     downloaded = []
     with _install_lock(data_dir):
         if ensure_piper(config, data_dir, downloader):
@@ -429,23 +463,41 @@ def do_setup(config, data_dir, request, downloader=None):
         for lang in langs:
             if ensure_voice(config, data_dir, lang, downloader):
                 downloaded.append(lang)
-    return {
-        "ok": True,
-        "piperVersion": config["piper"]["version"],
-        "languages": installed_languages(config, data_dir),
-        "downloaded": downloaded,
-    }
+    return _status_payload(config, data_dir, downloaded)
 
 
 def do_status(config, data_dir):
-    return {
-        "ok": True,
-        "piperVersion": config["piper"]["version"]
-        if _piper_installed(config, data_dir)
-        else None,
-        "languages": list(config["voices"]),
-        "installed": installed_languages(config, data_dir),
-    }
+    return _status_payload(config, data_dir)
+
+
+def _one_lang(config, request):
+    lang = normalize_lang(request.get("lang") or "")
+    if lang not in config["voices"]:
+        raise PluginError("The natural voice does not support that language yet.")
+    return lang
+
+
+def do_download(config, data_dir, request, downloader=None):
+    lang = _one_lang(config, request)
+    downloaded = []
+    with _install_lock(data_dir):
+        if ensure_piper(config, data_dir, downloader):
+            downloaded.append("piper")
+        if ensure_voice(config, data_dir, lang, downloader):
+            downloaded.append(lang)
+    return _status_payload(config, data_dir, downloaded)
+
+
+def do_remove(config, data_dir, request):
+    lang = _one_lang(config, request)
+    model, model_config = voice_paths(config, data_dir, lang)
+    with _install_lock(data_dir):
+        for path in (model, model_config, model_config + ".adapted.json"):
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+    return _status_payload(config, data_dir, [])
 
 
 def player_command(wav_path, system=None, which=None):
@@ -565,9 +617,19 @@ def do_speak(config, data_dir, request, downloader=None, runner=None):
         except (TypeError, ValueError):
             speaker = None
 
-    with _install_lock(data_dir):
-        ensure_piper(config, data_dir, downloader)
-        ensure_voice(config, data_dir, lang, downloader)
+    # Never download on speak (#161): user downloads a language first
+    # in Settings -> Installed plugins.
+    if not _voice_installed(config, data_dir, lang):
+        label = config["voices"][lang].get("label") or lang
+        raise PluginError(
+            "Piper voice for %s is not downloaded yet. "
+            "Download it in Settings \u2192 Installed plugins." % label
+        )
+    if not _piper_installed(config, data_dir):
+        raise PluginError(
+            "Piper is not set up yet. Open Settings \u2192 Installed plugins "
+            "and download a voice first."
+        )
 
     output_path = request.get("outputPath")
     keep = bool(output_path) or request.get("play") is False or request.get("returnWav")
@@ -629,6 +691,10 @@ def handle(request, config=None, data_dir=None, downloader=None, runner=None):
         return do_speak(config, data_dir, request, downloader, runner)
     if action == "status":
         return do_status(config, data_dir)
+    if action == "download":
+        return do_download(config, data_dir, request, downloader)
+    if action == "remove":
+        return do_remove(config, data_dir, request)
     raise PluginError("Unsupported action.")
 
 

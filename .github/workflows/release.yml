@@ -28,6 +28,16 @@ jobs:
           expected="$(python3 -c 'import json; print(json.load(open("latest.json"))["sha256"])')"
           actual="$(sha256sum langplayer-piper-plugin.zip | cut -d' ' -f1)"
           test "$expected" = "$actual"
+      - name: Extract verbatim CHANGELOG notes
+        run: |
+          python3 - <<'PYEOF'
+          import os, re
+          version = os.environ["GITHUB_REF_NAME"].lstrip("v")
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          m = re.search(r"^## " + re.escape(version) + r"[^\n]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+          assert m, "no CHANGELOG section for " + version
+          open("release-notes.md", "w", encoding="utf-8").write(m.group(1).strip() + "\n")
+          PYEOF
       - name: Publish GitHub release (never overwrite an existing one)
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
@@ -38,4 +48,4 @@ jobs:
           gh release create "$GITHUB_REF_NAME" \
             langplayer-piper-plugin.zip latest.json \
             --title "$GITHUB_REF_NAME" \
-            --notes "Read aloud voice (Piper) add-on for LangPlayer. Piper and each voice download on first use from their official locations, checked against pinned SHA-256 values. See README.md and THIRD-PARTY-NOTICES.md in the package."
+            --notes-file release-notes.md

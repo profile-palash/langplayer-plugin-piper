@@ -155,15 +155,17 @@ class SetupAndStatusTest(unittest.TestCase):
         status = plugin.do_status(self.config, self.data_dir)
         self.assertIsNone(status["piperVersion"])
         self.assertEqual(status["installed"], [])
-        self.assertEqual(set(status["languages"]), set(self.config["voices"]))
+        self.assertEqual({x["code"] for x in status["languages"]}, set(self.config["voices"]))
+        self.assertTrue(all(x["sizeBytes"] == 6 and not x["downloaded"] for x in status["languages"]))
 
-    def test_setup_downloads_piper_and_default_voice_once(self):
+    def test_setup_downloads_engine_only_no_english(self):
         downloader = FakeDownloader(self.config)
         # Force a known platform asset regardless of the test machine.
         with mock.patch.object(plugin, "platform_key", return_value="linux-x86_64"):
             result = plugin.do_setup(self.config, self.data_dir, {}, downloader)
-            self.assertEqual(result["downloaded"], ["piper", "en"])
-            self.assertEqual(result["languages"], ["en"])
+            self.assertEqual(result["downloaded"], ["piper"])
+            self.assertEqual(result["installed"], [])
+            self.assertFalse(any(u.endswith(".onnx") for u in downloader.urls))
             again = plugin.do_setup(self.config, self.data_dir, {}, downloader)
             self.assertEqual(again["downloaded"], [])
         self.assertTrue(all(u.startswith("https://") for u in downloader.urls))
@@ -174,7 +176,7 @@ class SetupAndStatusTest(unittest.TestCase):
             result = plugin.do_setup(
                 self.config, self.data_dir,
                 {"languages": ["es_ES", "bn", "es"]}, downloader)
-        self.assertEqual(result["languages"], ["es", "bn"])
+        self.assertEqual(result["installed"], ["es", "bn"])
 
     def test_unsupported_language_is_a_plain_error(self):
         with self.assertRaises(plugin.PluginError):
@@ -191,6 +193,7 @@ class SpeakTest(unittest.TestCase):
         downloader = FakeDownloader(self.config)
         with mock.patch.object(plugin, "platform_key", return_value="linux-x86_64"):
             plugin.do_setup(self.config, self.data_dir, {}, downloader)
+            plugin.do_download(self.config, self.data_dir, {"lang": "en"}, downloader)
 
     def fake_runner(self, command, **kwargs):
         self.command = command
@@ -234,6 +237,30 @@ class SpeakTest(unittest.TestCase):
         self.assertEqual(data["phoneme_id_map"], {"a": [1]})
         self.assertNotIn("hop_length", data)
 
+
+class OnDemandTest(unittest.TestCase):
+    def setUp(self):
+        self.config = small_config()
+        self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
+        self.data_dir = self.tmp.name
+        self.downloader = FakeDownloader(self.config)
+        with mock.patch.object(plugin, "platform_key", return_value="linux-x86_64"):
+            plugin.do_setup(self.config, self.data_dir, {}, self.downloader)
+    def test_download_one_only_idempotent_remove(self):
+        r = plugin.do_download(self.config, self.data_dir, {"lang":"es"}, self.downloader)
+        self.assertEqual(r["installed"], ["es"])
+        n=len(self.downloader.urls)
+        r = plugin.do_download(self.config, self.data_dir, {"lang":"es"}, self.downloader)
+        self.assertEqual(r["downloaded"], []); self.assertEqual(len(self.downloader.urls), n)
+        plugin.do_download(self.config, self.data_dir, {"lang":"de"}, self.downloader)
+        r = plugin.do_remove(self.config, self.data_dir, {"lang":"es"})
+        self.assertEqual(r["installed"], ["de"])
+    def test_speak_not_downloaded_downloads_nothing(self):
+        n=len(self.downloader.urls)
+        with self.assertRaises(plugin.PluginError) as cm:
+            plugin.do_speak(self.config, self.data_dir, {"text":"Hola","lang":"es"}, downloader=self.downloader)
+        self.assertIn("not downloaded yet", str(cm.exception))
+        self.assertEqual(len(self.downloader.urls), n)
 
 class PlayerCommandTest(unittest.TestCase):
     def setUp(self):

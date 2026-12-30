@@ -19,9 +19,10 @@ the voice for a language has been downloaded.
 The Piper program itself is another 18–25 MB depending on your
 computer (Windows, macOS Intel/Apple silicon, Linux x86_64/arm64).
 
-Only the voice you use is downloaded: setting the add-on up downloads
-Piper and the English voice, and each other language downloads the
-first time you listen to it. Downloads come only from the official
+Only the voice you choose is downloaded: setting the add-on up
+downloads Piper only — no voice, not even English. In LangPlayer
+Settings → Installed plugins, download only the language you need
+(size shown) and remove it any time. Speaking never downloads. Downloads come only from the official
 Piper release on GitHub and the official `rhasspy/piper-voices`
 collection on Hugging Face, over HTTPS, and every file is checked
 against a pinned SHA-256 before it is used. Downloaded files live in
@@ -39,7 +40,8 @@ exits — nothing stays running and no memory is used while you watch.
 
 ```json
 {"action": "setup"}
-{"action": "setup", "languages": ["es", "bn"]}
+{"action": "download", "lang": "es"}
+{"action": "remove", "lang": "es"}
 {"action": "speak", "text": "Hello world", "lang": "en"}
 {"action": "speak", "text": "Hola", "lang": "es", "speed": 0.8}
 {"action": "status"}

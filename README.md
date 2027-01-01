@@ -73,3 +73,10 @@ than the pinned Piper carries.
 
 Licences for Piper, espeak-ng, ONNX Runtime and each voice are in
 `THIRD-PARTY-NOTICES.md`. This plugin's own code is MIT (`LICENSE`).
+
+## Add-on contract
+
+`plugin.json` declares this add-on's category, capabilities,
+languages/hosts, sign-in needs, setup and settings schema version 2
+for LangPlayer's pluggable add-on core. The older fields stay, so
+LangPlayer 0.1.16 keeps working with it.

@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Unit tests (mock downloads, no network)
-        run: python3 -m unittest test_plugin -v
+        run: python3 -m unittest test_plugin test_manifest -v
       - name: Release package builds and its hash matches latest.json
         run: |
           python3 make_release.py --output-dir /tmp/release-check

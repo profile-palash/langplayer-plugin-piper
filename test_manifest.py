@@ -15,7 +15,7 @@ class ManifestContractTest(unittest.TestCase):
         self.assertEqual(MANIFEST["settingsSchemaVersion"], 2)
         self.assertTrue(MANIFEST["name"])
         self.assertTrue(MANIFEST["category"])
-        for capability in ['voice-speak', 'voice-catalogue', 'model-catalogue', 'offline']:
+        for capability in ['voice-speak', 'downloadableVoices', 'downloadableModels', 'offline']:
             self.assertIn(capability, MANIFEST["capabilities"])
         self.assertIn("authCapability", MANIFEST)
         self.assertIn("setup", MANIFEST)

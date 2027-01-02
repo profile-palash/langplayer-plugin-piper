@@ -623,11 +623,11 @@ def do_speak(config, data_dir, request, downloader=None, runner=None):
         label = config["voices"][lang].get("label") or lang
         raise PluginError(
             "Piper voice for %s is not downloaded yet. "
-            "Download it in Settings \u2192 Installed plugins." % label
+            "Download it in Settings, under Words." % label
         )
     if not _piper_installed(config, data_dir):
         raise PluginError(
-            "Piper is not set up yet. Open Settings \u2192 Installed plugins "
+            "Piper is not set up yet. Open Settings, under Words, "
             "and download a voice first."
         )
 

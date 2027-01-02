@@ -11,8 +11,8 @@
   "author": "Palash",
   "capabilities": [
     "voice-speak",
-    "voice-catalogue",
-    "model-catalogue",
+    "downloadableVoices",
+    "downloadableModels",
     "offline"
   ],
   "category": "AI",
@@ -105,7 +105,7 @@
       }
     ]
   },
-  "name": "Read aloud voice (Piper)",
+  "name": "Read aloud voice",
   "permissions": [
     "network",
     "run-external-tool"
